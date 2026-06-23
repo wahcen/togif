@@ -1,4 +1,4 @@
-import type { MattingOptions, QualityPreset } from '@togif/shared/types';
+import type { MattingMode, MattingOptions, QualityPreset } from '@togif/shared/types';
 import { useState } from 'react';
 import { createMattedGif } from '../api/client';
 import { DownloadResult } from './DownloadResult';
@@ -9,7 +9,12 @@ export function MattingPanel() {
   const [options, setOptions] = useState<MattingOptions>({
     frameStep: 1,
     alphaThreshold: 128,
-    qualityPreset: 'medium'
+    qualityPreset: 'medium',
+    mode: 'edge-color',
+    backgroundColor: '#ffffff',
+    colorTolerance: 32,
+    feather: 1,
+    cleanup: 16
   });
   const [resultUrl, setResultUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +43,29 @@ export function MattingPanel() {
 
       <div className="options-grid">
         <label>
+          抠图模式
+          <select value={options.mode} onChange={(event) => setOptions({ ...options, mode: event.target.value as MattingMode })}>
+            <option value="edge-color">边缘白底/纯色背景</option>
+            <option value="ai">AI 主体识别</option>
+          </select>
+        </label>
+        <label>
+          背景色
+          <input type="color" value={options.backgroundColor} onChange={(event) => setOptions({ ...options, backgroundColor: event.target.value })} disabled={options.mode !== 'edge-color'} />
+        </label>
+        <label>
+          颜色容差
+          <input type="number" min="0" max="120" value={options.colorTolerance} onChange={(event) => setOptions({ ...options, colorTolerance: Number(event.target.value) })} disabled={options.mode !== 'edge-color'} />
+        </label>
+        <label>
+          边缘羽化
+          <input type="number" min="0" max="5" value={options.feather} onChange={(event) => setOptions({ ...options, feather: Number(event.target.value) })} disabled={options.mode !== 'edge-color'} />
+        </label>
+        <label>
+          残留清理
+          <input type="number" min="0" max="200" value={options.cleanup} onChange={(event) => setOptions({ ...options, cleanup: Number(event.target.value) })} disabled={options.mode !== 'edge-color'} />
+        </label>
+        <label>
           最大宽度
           <input type="number" min="64" max="1024" placeholder="原始宽度" onChange={(event) => setOptions({ ...options, maxWidth: event.target.value ? Number(event.target.value) : undefined })} />
         </label>
@@ -59,7 +87,9 @@ export function MattingPanel() {
         </label>
       </div>
 
-      <p className="hint">智能抠图会逐帧处理 GIF，素材越大越慢，边缘可能出现轻微闪烁。</p>
+      <p className="hint">
+        边缘白底模式只移除从画布边缘连通的背景色，适合白底/纯色底角色图。灰色噪点清不掉时：调高颜色容差、调高残留清理；边缘有毛刺时：调高边缘羽化。
+      </p>
       {error && <p className="error">{error}</p>}
       <button className="primary" type="button" disabled={loading || !file} onClick={submit}>
         {loading ? '抠图中...' : '智能抠图'}

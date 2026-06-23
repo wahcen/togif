@@ -25,7 +25,12 @@ export const mattingOptionsSchema = z.object({
   maxWidth: z.coerce.number().int().min(64).max(1024).optional(),
   frameStep: z.coerce.number().int().min(1).max(10).default(1),
   alphaThreshold: z.coerce.number().int().min(0).max(255).default(128),
-  qualityPreset: z.enum(['high', 'medium', 'small']).default('medium')
+  qualityPreset: z.enum(['high', 'medium', 'small']).default('medium'),
+  mode: z.enum(['ai', 'edge-color']).default('edge-color'),
+  backgroundColor: hexColorSchema.default('#ffffff'),
+  colorTolerance: z.coerce.number().int().min(0).max(120).default(32),
+  feather: z.coerce.number().int().min(0).max(5).default(1),
+  cleanup: z.coerce.number().int().min(0).max(200).default(16)
 });
 
 export function parseJsonOptions<T extends z.ZodTypeAny>(value: unknown, schema: T): z.output<T> {

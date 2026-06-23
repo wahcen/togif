@@ -22,11 +22,18 @@ export interface VideoToGifOptions {
   dither: DitherMode;
 }
 
+export type MattingMode = 'ai' | 'edge-color';
+
 export interface MattingOptions {
   maxWidth?: number;
   frameStep: number;
   alphaThreshold: number;
   qualityPreset: QualityPreset;
+  mode: MattingMode;
+  backgroundColor: string;
+  colorTolerance: number;
+  feather: number;
+  cleanup: number;
 }
 
 export interface ApiError {
