@@ -1,4 +1,4 @@
-import type { ImageToGifOptions, MattingOptions, VideoToGifOptions } from '@togif/shared/types';
+import type { AdjustOptions, ImageToGifOptions, MattingOptions, VideoToGifOptions } from '@togif/shared/types';
 
 async function postForm(endpoint: string, formData: FormData): Promise<Blob> {
   const response = await fetch(endpoint, {
@@ -33,4 +33,11 @@ export async function createMattedGif(file: File, options: MattingOptions): Prom
   formData.append('gif', file);
   formData.append('options', JSON.stringify(options));
   return postForm('/api/gif/matting', formData);
+}
+
+export async function adjustGif(file: File, options: AdjustOptions): Promise<Blob> {
+  const formData = new FormData();
+  formData.append('gif', file);
+  formData.append('options', JSON.stringify(options));
+  return postForm('/api/gif/adjust', formData);
 }

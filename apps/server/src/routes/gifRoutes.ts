@@ -6,7 +6,9 @@ import { createGifFromImages } from '../services/imageToGifService.js';
 import { createMattedGif } from '../services/mattingService.js';
 import { cleanupWorkspace, createWorkspace } from '../services/workspaceService.js';
 import { createGifFromVideo } from '../services/videoToGifService.js';
+import { adjustGif } from '../services/adjustService.js';
 import {
+  adjustOptionsSchema,
   imageToGifOptionsSchema,
   mattingOptionsSchema,
   parseJsonOptions,
@@ -76,6 +78,24 @@ gifRoutes.post('/matting', upload.single('gif'), async (req, res, next) => {
     const file = assertFile(req.file, '请上传 GIF 文件。');
     const output = await createMattedGif(file, options, workspace);
     res.download(output, 'matting.gif', async (error) => {
+      await cleanupUploads([file]);
+      await cleanupWorkspace(workspace);
+      if (error) next(error);
+    });
+  } catch (error) {
+    await cleanupUploads(req.file ? [req.file] : []);
+    await cleanupWorkspace(workspace);
+    next(error);
+  }
+});
+
+gifRoutes.post('/adjust', upload.single('gif'), async (req, res, next) => {
+  const workspace = await createWorkspace();
+  try {
+    const options = parseJsonOptions(req.body.options, adjustOptionsSchema);
+    const file = assertFile(req.file, '请上传 GIF 文件。');
+    const output = await adjustGif(file, options, workspace);
+    res.download(output, 'adjusted.gif', async (error) => {
       await cleanupUploads([file]);
       await cleanupWorkspace(workspace);
       if (error) next(error);

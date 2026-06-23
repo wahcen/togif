@@ -39,3 +39,12 @@ export interface MattingOptions {
 export interface ApiError {
   message: string;
 }
+
+export interface AdjustOptions {
+  brightness: number;
+  contrast: number;
+  gamma: number;
+  saturation: number;
+  fps?: number;
+  width?: number;
+}

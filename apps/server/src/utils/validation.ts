@@ -37,3 +37,12 @@ export function parseJsonOptions<T extends z.ZodTypeAny>(value: unknown, schema:
   const raw = typeof value === 'string' && value.length > 0 ? JSON.parse(value) : {};
   return schema.parse(raw);
 }
+
+export const adjustOptionsSchema = z.object({
+  brightness: z.coerce.number().min(-1).max(1).default(0.15),
+  contrast: z.coerce.number().min(-2).max(2).default(1.1),
+  gamma: z.coerce.number().min(0.1).max(5).default(1),
+  saturation: z.coerce.number().min(0).max(3).default(1.1),
+  fps: z.coerce.number().min(1).max(30).optional(),
+  width: z.coerce.number().int().min(32).max(1920).optional()
+});
